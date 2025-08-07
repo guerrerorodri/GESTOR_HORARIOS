@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Horarios Escolares</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        window.jspdf = window.jspdf || {};
+        if (!window.jspdf.jsPDF && jsPDF) {
+            window.jspdf.jsPDF = jsPDF;
+        }
+    </script>
+    <link rel="icon" href="https://cdn.goconqr.com/uploads/slide_property/image/735145/desktop_afe0c06d-fa76-4752-9ff7-99c38dc2779b.jpg">
+</head>
+<body>
+    <!-- Botón para menú móvil -->
+    <button class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="logo-text">HORARIOS CECSUR</div>
+        </div>
+
+        <div class="toggle-btn">
+            <i class="fas fa-angle-left"></i>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-tab="inicio-tab">
+                <i class="fas fa-home"></i>
+                <span class="nav-text">Inicio</span>
+            </li>
+            <li class="nav-item" data-tab="teachers-tab">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span class="nav-text">Maestros</span>
+            </li>
+            <li class="nav-item" data-tab="subjects-tab">
+                <i class="fas fa-book"></i>
+                <span class="nav-text">Materias</span>
+            </li>
+            <li class="nav-item" data-tab="grades-tab">
+                <i class="fas fa-users"></i>
+                <span class="nav-text">Grados/Grupos</span>
+            </li>
+            <li class="nav-item" data-tab="schedules-tab">
+                <i class="fas fa-clock"></i>
+                <span class="nav-text">Horarios</span>
+            </li>
+            <li class="nav-item" data-tab="conflicts-tab">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="nav-text">Conflictos</span>
+                <span class="nav-badge" id="conflicts-badge">0</span>
+            </li>
+            <li class="nav-item" data-tab="teacher-schedule-tab">
+                <i class="fas fa-user-clock"></i>
+                <span class="nav-text">Horario Maestro</span>
+            </li>
+        </ul>
+
+       
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <header>
+                <h1>HORARIOS NIVEL SECUNDARIA</h1>
+                <p>Organiza y gestiona los horarios sin duplicidad</p>
+            </header>
+
+            <!-- Pestaña de Inicio -->
+            <div id="inicio-tab" class="tab-content active">
+                <div class="welcome-container">
+                    <div class="welcome-header">
+                       
+                    </div>
+                    
+                    <div class="welcome-image">
+                        <img src="img/escuela.jpg" alt="Imagen de bienvenida" id="welcome-img">
+                    </div>
+                    
+                    <div class="quick-access">
+                        <h2>Accesos Rápidos</h2>
+                        <div class="quick-access-buttons">
+                            <button class="quick-btn" data-tab="teachers-tab">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>Maestros</span>
+                            </button>
+                            <button class="quick-btn" data-tab="subjects-tab">
+                                <i class="fas fa-book"></i>
+                                <span>Materias</span>
+                            </button>
+                            <button class="quick-btn" data-tab="grades-tab">
+                                <i class="fas fa-users"></i>
+                                <span>Grados/Grupos</span>
+                            </button>
+                            <button class="quick-btn" data-tab="schedules-tab">
+                                <i class="fas fa-clock"></i>
+                                <span>Horarios</span>
+                            </button>
+                            <button class="quick-btn" data-tab="conflicts-tab">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Conflictos</span>
+                            </button>
+                            <button class="quick-btn" data-tab="teacher-schedule-tab">
+                                <i class="fas fa-user-clock"></i>
+                                <span>Horario Maestro</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-stats">
+                        <div class="stat-card">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <h3 id="teachers-count">0</h3>
+                            <p>Maestros</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-book"></i>
+                            <h3 id="subjects-count">0</h3>
+                            <p>Materias</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-users"></i>
+                            <h3 id="grades-count">0</h3>
+                            <p>Grupos</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-calendar-alt"></i>
+                            <h3 id="schedules-count">0</h3>
+                            <p>Horarios</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Maestros -->
+            <div id="teachers-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Agregar Nuevo Maestro</h3>
+                    <form id="new-teacher-form">
+                        <div class="form-group">
+                            <label for="teacher-name">Nombre completo</label>
+                            <input type="text" id="teacher-name" placeholder="Ej: Juan Pérez" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Maestro
+                        </button>
+                    </form>
+                </div>
+
+                <div class="list-container">
+                    <h3>Lista de Maestros</h3>
+                    <div id="teachers-list"></div>
+                </div>
+
+                <div class="import-section">
+                    <h3>Importar Maestros desde Excel</h3>
+                    <input type="file" id="import-teachers-excel" accept=".xlsx, .xls">
+                    <button id="btn-import-teachers" class="btn">
+                        <i class="fas fa-file-import"></i> Importar Maestros
+                    </button>
+                    <a href="#" id="download-teachers-template" class="template-link">
+                        <i class="fas fa-download"></i> Descargar plantilla
+                    </a>
+                    <div id="teacher-import-status" class="import-status"></div>
+                </div>
+            </div>
+
+            <!-- Sección de Materias -->
+            <div id="subjects-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Agregar Nueva Materia</h3>
+                    <form id="new-subject-form">
+                        <div class="form-group">
+                            <label for="subject-name">Nombre de la materia</label>
+                            <input type="text" id="subject-name" placeholder="Ej: Matemáticas" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject-teacher">Maestro asignado</label>
+                            <select id="subject-teacher" required>
+                                <option value="">Seleccionar maestro</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Materia
+                        </button>
+                    </form>
+                </div>
+
+                <div class="list-container">
+                    <h3>Lista de Materias</h3>
+                    <div id="subjects-list"></div>
+                </div>
+
+                <div class="import-section">
+                    <h3>Importar Materias desde Excel</h3>
+                    <input type="file" id="import-subjects-excel" accept=".xlsx, .xls">
+                    <button id="btn-import-subjects" class="btn">
+                        <i class="fas fa-file-import"></i> Importar Materias
+                    </button>
+                    <a href="#" id="download-subjects-template" class="template-link">
+                        <i class="fas fa-download"></i> Descargar plantilla
+                    </a>
+                    <div id="subject-import-status" class="import-status"></div>
+                </div>
+            </div>
+
+            <!-- Sección de Grados/Grupos -->
+            <div id="grades-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Agregar Nuevo Grado/Grupo</h3>
+                    <form id="new-grade-form">
+                        <div class="form-group">
+                            <label for="grade-name">Nombre del grado/grupo</label>
+                            <input type="text" id="grade-name" placeholder="Ej: 1° Primaria A" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Grado/Grupo
+                        </button>
+                    </form>
+                </div>
+
+                <div class="list-container">
+                    <h3>Lista de Grados/Grupos</h3>
+                    <div id="grades-list"></div>
+                </div>
+
+                <div class="import-section">
+                    <h3>Importar Grados/Grupos desde Excel</h3>
+                    <input type="file" id="import-grades-excel" accept=".xlsx, .xls">
+                    <button id="btn-import-grades" class="btn">
+                        <i class="fas fa-file-import"></i> Importar Grados/Grupos
+                    </button>
+                    <a href="#" id="download-grades-template" class="template-link">
+                        <i class="fas fa-download"></i> Descargar plantilla
+                    </a>
+                    <div id="grade-import-status" class="import-status"></div>
+                </div>
+            </div>
+
+            <!-- Sección de Horarios -->
+            <div id="schedules-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Crear Nuevo Horario</h3>
+                    <form id="new-schedule-form">
+                        <div class="form-group">
+                            <label for="schedule-grade">Grado/Grupo</label>
+                            <select id="schedule-grade" required>
+                                <option value="">Seleccionar grado/grupo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="schedule-advisor">Asesor</label>
+                            <select id="schedule-advisor" required>
+                                <option value="">Seleccionar asesor</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="schedule-submit-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Crear Horario
+                        </button>
+                    </form>
+                </div>
+
+                <div class="list-container">
+                    <h3>Lista de Horarios</h3>
+                    <div id="schedules-list"></div>
+                </div>
+
+                <div id="schedule-viewer" style="display: none; margin-top: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <h2 id="current-schedule-name"></h2>
+                            <p id="current-schedule-grade"></p>
+                        </div>
+                        <button id="generate-pdf-btn" class="btn btn-warning">
+                            <i class="fas fa-file-pdf"></i> Generar PDF
+                        </button>
+                    </div>
+                    
+                    <div id="subject-summary"></div>
+                    
+                    <div id="schedule-grid" class="schedule-grid"></div>
+                </div>
+            </div>
+
+            <!-- Sección de Conflictos -->
+            <div id="conflicts-tab" class="tab-content">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <button id="check-all-conflicts" class="btn btn-danger">
+                        <i class="fas fa-search"></i> Verificar Conflictos
+                    </button>
+                    <p>Verifica posibles conflictos en los horarios y restricciones de maestros</p>
+                </div>
+                
+                <div id="conflicts-results"></div>
+            </div>
+
+            <!-- Sección de Horario para Maestro -->
+            <div id="teacher-schedule-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Generar Horario por Maestro</h3>
+                    <div class="form-group">
+                        <label for="teacher-select">Seleccionar Maestro</label>
+                        <select id="teacher-select" class="form-control">
+                            <option value="">-- Seleccione un maestro --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="teacher-schedule-viewer" style="display: none; margin-top: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h2 id="teacher-schedule-name"></h2>
+                        <button id="generate-teacher-pdf-btn" class="btn btn-warning">
+                            <i class="fas fa-file-pdf"></i> Generar PDF
+                        </button>
+                    </div>
+                    <div id="teacher-schedule-grid" class="schedule-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar clases -->
+    <div id="class-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 id="modal-title">Agregar Clase</h3>
+            
+            <form id="class-form">
+                <div class="form-group">
+                    <label for="class-subject">Materia</label>
+                    <select id="class-subject" required>
+                        <option value="">Seleccionar materia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="class-teacher">Maestro</label>
+                    <select id="class-teacher" required>
+                        <option value="">Seleccionar maestro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="class-room">Aula/Salón</label>
+                    <input type="text" id="class-room" placeholder="Ej: A-101" required>
+                </div>
+                <div class="form-group">
+                    <label for="class-day">Día</label>
+                    <select id="class-day" required>
+                        <option value="">Seleccionar día</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="class-time">Horario</label>
+                    <select id="class-time" required>
+                        <option value="">Seleccionar horario</option>
+                        <option value="7:00-8:00">7:00 - 8:00</option>
+                        <option value="8:00-9:00">8:00 - 9:00</option>
+                        <option value="9:00-10:00">9:00 - 10:00</option>
+                        <option value="10:00-11:00">10:00 - 11:00</option>
+                        <option value="11:00-12:00">11:00 - 12:00</option>
+                        <option value="12:00-13:00">12:00 - 13:00</option>
+                    </select>
+                </div>
+                
+                <div id="conflict-alert" class="conflict-alert"></div>
+                <div id="restriction-alert" class="restriction-alert"></div>
+                <div id="suggestions-box" class="suggestions-box"></div>
+                
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                    <button type="button" id="delete-class-btn" class="btn btn-danger" style="display: none;">
+                        <i class="fas fa-trash"></i> Eliminar Clase
+                    </button>
+                    <button type="button" class="btn close-modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para restricciones de maestros -->
+    <div id="restrictions-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Restricciones de horario para <span id="restriction-teacher-name"></span></h3>
+            
+            <form id="add-restriction-form">
+                <input type="hidden" id="restriction-teacher-id">
+                <div class="form-group">
+                    <label for="restriction-day">Día</label>
+                    <select id="restriction-day" required>
+                        <option value="">Seleccionar día</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="restriction-time">Horario</label>
+                    <select id="restriction-time" required>
+                        <option value="">Seleccionar horario</option>
+                        <option value="7:00-8:00">7:00 - 8:00</option>
+                        <option value="8:00-9:00">8:00 - 9:00</option>
+                        <option value="9:00-10:00">9:00 - 10:00</option>
+                        <option value="10:00-11:00">10:00 - 11:00</option>
+                        <option value="11:00-12:00">11:00 - 12:00</option>
+                        <option value="12:00-13:00">12:00 - 13:00</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Agregar Restricción
+                </button>
+            </form>
+            
+            <div class="list-container" style="margin-top: 20px;">
+                <h3>Restricciones actuales</h3>
+                <div id="restrictions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template para PDF (oculto por defecto) -->
+    <div id="pdf-template-container" style="display: none; position: absolute; left: -9999px;">
+        <div id="pdf-template" style="width: 900px; padding: 15px; font-family: 'Arial', sans-serif; background: white; color: #333;">
+            <!-- Encabezado con logos -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <img src="https://images.seeklogo.com/logo-png/36/1/sep-puebla-logo-png_seeklogo-368270.png" 
+                     style="height: 60px; width: auto;">
+                <div style="text-align: center;">
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">GOBIERNO DEL ESTADO DE PUEBLA</h1>
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">SECRETARIA DE EDUCACION PUBLICA</h1>
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">DIRECCION DE EDUCACION SECUNDARIA</h1>
+                </div>
+                <img src="https://cdn.goconqr.com/uploads/slide_property/image/735145/desktop_afe0c06d-fa76-4752-9ff7-99c38dc2779b.jpg" 
+                     style="height: 60px; width: auto;">
+            </div>
+            <!-- Resto del contenido se mantiene igual -->
+            <div style="text-align: center; margin-bottom: 15px; font-size: 12px; color: #555;">
+                <strong id="pdf-grade-name" style="color: #2980b9;"></strong> 
+                <span style="margin: 0 5px;">|</span>
+                Generado el: <span id="pdf-generation-date" style="font-weight: bold;"></span>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 10px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 12%; font-size: 10px; font-weight: bold; letter-spacing: 0.5px;">HORA</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">LUNES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">MARTES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">MIÉRCOLES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">JUEVES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">VIERNES</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-table-body" style="font-size: 9px;"></tbody>
+            </table>
+            <div id="pdf-summary" style="font-size: 11px;"></div>
+        </div>
+    </div>
+
+    <!-- Template para PDF de Maestro (oculto por defecto) -->
+    <div id="pdf-teacher-template-container" style="display: none; position: absolute; left: -9999px;">
+        <div id="pdf-teacher-template" style="width: 900px; padding: 15px; font-family: 'Arial', sans-serif; background: white; color: #333;">
+            <!-- Encabezado con logos -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <img src="https://images.seeklogo.com/logo-png/36/1/sep-puebla-logo-png_seeklogo-368270.png" 
+                     style="height: 60px; width: auto;">
+                <div style="text-align: center;">
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">GOBIERNO DEL ESTADO DE PUEBLA</h1>
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">SECRETARIA DE EDUCACION PUBLICA</h1>
+                    <h1 style="margin: 0 0 5px 0; font-size: 18px; color: #2c3e50;">DIRECCION DE EDUCACION SECUNDARIA</h1>
+                </div>
+                <img src="https://cdn.goconqr.com/uploads/slide_property/image/735145/desktop_afe0c06d-fa76-4752-9ff7-99c38dc2779b.jpg" 
+                     style="height: 60px; width: auto;">
+            </div>
+            <!-- Resto del contenido se mantiene igual -->
+            <div style="text-align: center; margin-bottom: 15px; font-size: 12px; color: #555;">
+                <strong id="pdf-teacher-name" style="color: #2980b9;"></strong> 
+                <span style="margin: 0 5px;">|</span>
+                Generado el: <span id="pdf-teacher-generation-date" style="font-weight: bold;"></span>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 10px;">
+                <thead>
+                    <tr>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 12%; font-size: 10px; font-weight: bold; letter-spacing: 0.5px;">HORA</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">LUNES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">MARTES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">MIÉRCOLES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">JUEVES</th>
+                        <th style="padding: 6px; background-color: #34495e; color: white; width: 17.6%; font-size: 10px; font-weight: bold;">VIERNES</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-teacher-table-body" style="font-size: 9px;"></tbody>
+            </table>
+            <div id="pdf-teacher-summary" style="font-size: 11px;"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>© Rodrigo Hernández. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
